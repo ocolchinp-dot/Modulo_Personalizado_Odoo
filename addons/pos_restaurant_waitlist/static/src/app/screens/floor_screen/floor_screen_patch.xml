@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t
+        t-name="pos_restaurant_waitlist.FloorScreenButton"
+        t-inherit="pos_restaurant.FloorScreen"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//button[contains(@class, 'new-order')]" position="after">
+            <button
+                t-if="!pos.isEditMode"
+                class="btn btn-outline-primary btn-lg lh-lg my-2"
+                t-on-click="openWaitlistPopup"
+            >
+                <i class="fa fa-list-ul fa-fw" role="img" aria-label="Lista de espera" title="Lista de espera"/>
+                <span t-if="!ui.isSmall" class="ms-1">Lista de espera</span>
+            </button>
+        </xpath>
+    </t>
+</templates>

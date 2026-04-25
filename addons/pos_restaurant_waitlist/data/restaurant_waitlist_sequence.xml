@@ -1,0 +1,9 @@
+<odoo>
+    <record id="seq_restaurant_waitlist" model="ir.sequence">
+        <field name="name">Restaurant Waitlist</field>
+        <field name="code">restaurant.waitlist</field>
+        <field name="prefix">WL/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

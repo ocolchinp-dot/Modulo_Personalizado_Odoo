@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_restaurant_waitlist.WaitlistPopup">
+        <Dialog title="'Lista de espera'" size="'xl'" close="props.close">
+            <div class="o_waitlist_popup">
+                <div class="border-bottom p-3 bg-light">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-12 col-lg-3">
+                            <label class="form-label fw-bold mb-1">Cliente</label>
+                            <input
+                                class="form-control"
+                                type="text"
+                                placeholder="Nombre del cliente"
+                                t-att-value="state.form.customer_name"
+                                t-on-input="(ev) => state.form.customer_name = ev.target.value"
+                            />
+                        </div>
+                        <div class="col-12 col-lg-2">
+                            <label class="form-label fw-bold mb-1">Telefono</label>
+                            <input
+                                class="form-control"
+                                type="text"
+                                placeholder="Opcional"
+                                t-att-value="state.form.phone"
+                                t-on-input="(ev) => state.form.phone = ev.target.value"
+                            />
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <label class="form-label fw-bold mb-1">Grupo</label>
+                            <input
+                                class="form-control"
+                                type="number"
+                                min="1"
+                                t-att-value="state.form.party_size"
+                                t-on-input="(ev) => state.form.party_size = ev.target.value"
+                            />
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <label class="form-label fw-bold mb-1">Espera</label>
+                            <input
+                                class="form-control"
+                                type="number"
+                                min="0"
+                                t-att-value="state.form.quoted_wait_minutes"
+                                t-on-input="(ev) => state.form.quoted_wait_minutes = ev.target.value"
+                            />
+                        </div>
+                        <div class="col-12 col-lg-2">
+                            <label class="form-label fw-bold mb-1">Area</label>
+                            <select class="form-select" t-att-value="state.form.floor_id || ''" t-on-change="onCreateFloorChange">
+                                <option value="">Sin preferencia</option>
+                                <t t-foreach="floors" t-as="floor" t-key="floor.id">
+                                    <option t-att-value="floor.id">
+                                        <t t-esc="floor.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="col-12 col-lg-1 d-grid">
+                            <button class="btn btn-primary" t-on-click="createEntry">
+                                Agregar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3">
+                    <t t-if="state.loading">
+                        <div class="text-center py-5 text-muted">
+                            Cargando lista de espera...
+                        </div>
+                    </t>
+                    <t t-elif="!state.entries.length">
+                        <div class="text-center py-5 text-muted">
+                            No hay clientes en espera.
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Turno</th>
+                                        <th>Cliente</th>
+                                        <th>Grupo</th>
+                                        <th>Espera</th>
+                                        <th>Estado</th>
+                                        <th>Area</th>
+                                        <th>Mesa</th>
+                                        <th class="text-end">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="state.entries" t-as="entry" t-key="entry.id">
+                                        <td class="fw-bold" t-esc="entry.name"/>
+                                        <td>
+                                            <div class="fw-semibold" t-esc="entry.customer_name"/>
+                                            <div t-if="entry.phone" class="text-muted small" t-esc="entry.phone"/>
+                                        </td>
+                                        <td t-esc="entry.party_size"/>
+                                        <td>
+                                            <span t-esc="entry.wait_minutes"/> min
+                                            <span class="text-muted">/ <t t-esc="entry.quoted_wait_minutes"/> min</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge" t-att-class="getStatusClass(entry)" t-esc="entry.status_label"/>
+                                        </td>
+                                        <td t-esc="entry.floor_name || 'Sin preferencia'"/>
+                                        <td class="o_waitlist_table_cell">
+                                            <select
+                                                class="form-select form-select-sm"
+                                                t-att-value="state.assignments[entry.id] || ''"
+                                                t-on-change="(ev) => this.onTableAssignmentChange(entry, ev)"
+                                            >
+                                                <option value="">Asignar mesa...</option>
+                                                <t t-foreach="getTablesForEntry(entry)" t-as="table" t-key="table.id">
+                                                    <option t-att-value="table.id">
+                                                        <t t-esc="getTableLabel(table)"/>
+                                                    </option>
+                                                </t>
+                                            </select>
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                                <button
+                                                    t-if="entry.status === 'waiting'"
+                                                    class="btn btn-outline-primary btn-sm"
+                                                    t-on-click="() => this.callEntry(entry)"
+                                                >
+                                                    Llamar
+                                                </button>
+                                                <button
+                                                    class="btn btn-primary btn-sm"
+                                                    t-on-click="() => this.seatEntry(entry)"
+                                                >
+                                                    Sentar
+                                                </button>
+                                                <button
+                                                    class="btn btn-outline-danger btn-sm"
+                                                    t-on-click="() => this.cancelEntry(entry)"
+                                                >
+                                                    Cancelar
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+                </div>
+            </div>
+
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary" t-on-click="props.close">Cerrar</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
